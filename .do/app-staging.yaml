@@ -1,0 +1,45 @@
+name: flask-test-app-staging
+services:
+- name: web
+  source_dir: /
+  github:
+    repo: OpYi-AI/test_app
+    branch: dev
+    deploy_on_push: true
+  
+  # Build configuration
+  build_command: |
+    echo "Building Flask application with Docker for staging"
+  
+  # Runtime configuration
+  dockerfile_path: Dockerfile
+  
+  # Environment variables for staging
+  envs:
+  - key: FLASK_ENV
+    value: development
+  - key: SECRET_KEY
+    value: ${SECRET_KEY_STAGING}
+    type: SECRET
+  - key: LOG_LEVEL
+    value: DEBUG
+  - key: HOST
+    value: 0.0.0.0
+  - key: PORT
+    value: "8080"
+  
+  # Health check configuration
+  health_check:
+    http_path: /health
+    initial_delay_seconds: 10
+    period_seconds: 10
+    timeout_seconds: 5
+    failure_threshold: 3
+    success_threshold: 1
+  
+  # Resource configuration (smaller for staging)
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  
+  # HTTP configuration
+  http_port: 8080

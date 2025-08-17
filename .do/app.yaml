@@ -1,0 +1,71 @@
+name: flask-test-app
+services:
+- name: web
+  source_dir: /
+  github:
+    repo: OpYi-AI/test_app
+    branch: main
+    deploy_on_push: true
+  
+  # Build configuration
+  build_command: |
+    echo "Building Flask application with Docker"
+  
+  # Runtime configuration
+  dockerfile_path: Dockerfile
+  
+  # Environment variables
+  envs:
+  - key: FLASK_ENV
+    value: production
+  - key: SECRET_KEY
+    value: ${SECRET_KEY}
+    type: SECRET
+  - key: LOG_LEVEL
+    value: INFO
+  - key: HOST
+    value: 0.0.0.0
+  - key: PORT
+    value: "8080"
+  
+  # Health check configuration
+  health_check:
+    http_path: /health
+    initial_delay_seconds: 10
+    period_seconds: 10
+    timeout_seconds: 5
+    failure_threshold: 3
+    success_threshold: 1
+  
+  # Resource configuration
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  
+  # HTTP configuration
+  http_port: 8080
+  
+  # Auto-scaling (optional)
+  autoscaling:
+    min_instance_count: 1
+    max_instance_count: 3
+    metrics:
+    - type: cpu_utilization
+      value:
+        target_utilization: 70
+
+# Database (if needed in the future)
+# databases:
+# - name: db
+#   engine: PG
+#   version: "13"
+#   size: db-s-dev-database
+
+# Static assets (if needed)
+# static_sites:
+# - name: static
+#   source_dir: /static
+#   github:
+#     repo: OpYi-AI/test_app
+#     branch: main
+#   build_command: echo "No build needed"
+#   output_dir: /static
